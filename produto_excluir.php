@@ -1,0 +1,1 @@
+<?php require_once __DIR__.'/config/app.php';exigir_login();if($_SERVER['REQUEST_METHOD']!=='POST')redirect('produtos.php');csrf_check();$s=db()->prepare('DELETE FROM produtos WHERE id=?');$s->execute([(int)($_POST['id']??0)]);flash('sucesso','Produto excluído.');redirect('produtos.php');
