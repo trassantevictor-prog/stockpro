@@ -6,7 +6,7 @@ Sistema demonstrativo de estoque e clientes em PHP 8+ e MySQL.
 
 - Link: https://stockpro-q4gb.onrender.com/login.php
 - E-mail: demo@exemplo.com
-- Senha: `SUA_SENHA_DEMO`
+- Senha: SENHA_DEMO
 
 Sistema demonstrativo com dados fictícios. O perfil de demonstração pode consultar clientes, mas não pode criar, editar nem excluir registros.
 
