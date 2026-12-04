@@ -2,6 +2,14 @@
 
 Sistema demonstrativo de estoque e clientes em PHP 8+ e MySQL.
 
+## Acesso de demonstração
+
+- Link: https://stockpro-q4gb.onrender.com/login.php
+- E-mail: demo@exemplo.com
+- Senha: SENHA_DEMO
+
+Sistema demonstrativo com dados fictícios. O perfil de demonstração pode consultar clientes, mas não pode criar, editar nem excluir registros.
+
 ## Instalação local
 1. Instale XAMPP (Apache, PHP e MySQL).
 2. Copie a pasta `stockpro` para `htdocs`.
