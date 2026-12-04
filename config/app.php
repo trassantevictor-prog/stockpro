@@ -15,3 +15,11 @@ function num(float $n,int $d=0): string { return number_format($n,$d,',','.'); }
 function data_br(?string $s): string { return $s?date('d/m/Y H:i',strtotime($s)):'—'; }
 function badge_estoque(int $n,int $min): array { return $n<=0?['Esgotado','bg-red-100 text-red-700']:($n<=$min?['Estoque baixo','bg-amber-100 text-amber-700']:['Em estoque','bg-green-100 text-green-700']); }
 function paginar(int $total,int $por,int $pag): array { $paginas=max(1,(int)ceil($total/$por)); $pag=min(max(1,$pag),$paginas); return ['paginas'=>$paginas,'pagina'=>$pag,'offset'=>($pag-1)*$por,'inicio'=>$total?($pag-1)*$por+1:0,'fim'=>min($pag*$por,$total)]; }
+
+function bloquear_escrita(): void {
+    $u = usuario();
+    if (($u['perfil'] ?? '') !== 'admin') {
+        http_response_code(403);
+        exit('Conta de demonstração: somente consulta. Não é permitido criar, editar ou excluir registros.');
+    }
+}

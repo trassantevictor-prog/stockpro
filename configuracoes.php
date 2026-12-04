@@ -6,7 +6,7 @@ $pdo = db();
 $msg = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    csrf_check();
+    csrf_check(); bloquear_escrita();
     if (($_POST['acao'] ?? '') === 'perfil') {
         $nome  = trim($_POST['nome'] ?? '');
         $email = trim($_POST['email'] ?? '');
