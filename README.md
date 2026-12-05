@@ -18,3 +18,9 @@ Sistema demonstrativo com dados fictícios. O perfil de demonstração pode cons
 5. Ajuste usuário e senha em `config/database.php`.
 6. Abra `http://localhost/stockpro/login.php`.
 7. Execute `php database/criar_admin.php` para criar o usuário administrador inicial (a senha é solicitada no terminal e não fica registrada em arquivo).
+
+## Backup e restauração
+1. Gera `backups/backup_AAAA-MM-DD_HHMMSS.sql` com estrutura e dados, mantendo os 10 mais recentes: `php database/backup.php`
+2. Restaura um backup (substitui os dados atuais; exige `--sim` para confirmar): `php database/restaurar.php backups/ARQUIVO.sql --sim`
+3. Os backups ficam fora do Git (`.gitignore`). Guarde uma cópia fora do computador (nuvem ou HD externo).
+4. Para testar a restauração sem risco, aponte temporariamente a configuração do banco para uma base de teste e rode o passo 2.
