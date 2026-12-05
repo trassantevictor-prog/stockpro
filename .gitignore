@@ -1,1 +1,4 @@
 
+
+# Backups locais (SQL) - nunca enviar ao Git
+backups/
