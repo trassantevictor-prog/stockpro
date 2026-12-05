@@ -10,15 +10,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (($_POST['acao'] ?? '') === 'perfil') {
         $nome  = trim($_POST['nome'] ?? '');
         $email = trim($_POST['email'] ?? '');
-        if ($nome && filter_var($email, FILTER_VALIDATE_EMAIL)) {
-            $s = $pdo->prepare('UPDATE usuarios SET nome=?,email=? WHERE id=?');
-            $s->execute([$nome, $email, $u['id']]);
-            $_SESSION['usuario']['nome']  = $nome;
-            $_SESSION['usuario']['email'] = $email;
-            flash('sucesso', 'Perfil atualizado.');
-            redirect('configuracoes.php');
+        if ($nome && strlen($nome) <= 120 && strlen($email) <= 160 && filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $s = $pdo->prepare('SELECT id FROM usuarios WHERE email=? AND id<>?');
+            $s->execute([$email, $u['id']]);
+            if (!$s->fetch()) {
+                $s = $pdo->prepare('UPDATE usuarios SET nome=?,email=? WHERE id=?');
+                $s->execute([$nome, $email, $u['id']]);
+                $_SESSION['usuario']['nome']  = $nome;
+                $_SESSION['usuario']['email'] = $email;
+                flash('sucesso', 'Perfil atualizado.');
+                redirect('configuracoes.php');
+            }
+            $msg = 'Este e-mail já está em uso por outra conta.';
+        } else {
+            $msg = 'Confira nome e e-mail.';
         }
-        $msg = 'Confira nome e e-mail.';
     } else {
         $s = $pdo->prepare('SELECT senha FROM usuarios WHERE id=?');
         $s->execute([$u['id']]);
