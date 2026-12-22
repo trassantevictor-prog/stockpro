@@ -1,0 +1,7 @@
+# Sem listagem de pastas
+Options -Indexes
+
+# Pastas internas, arquivos ocultos, logs, SQL e documentação não abrem no navegador
+RedirectMatch 404 "/(config|database|includes|backups)(/|$)"
+RedirectMatch 404 "/\."
+RedirectMatch 404 "(?i)(\.(sql|log|md|ini|bak|example)|/Dockerfile)$"

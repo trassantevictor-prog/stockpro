@@ -2,6 +2,8 @@
 // Cria o usuário administrador inicial após importar o schema.
 // Uso: php database/criar_admin.php
 
+if (PHP_SAPI !== 'cli') { http_response_code(403); exit('Somente via terminal.'); }
+
 require __DIR__ . '/../config/database.php';
 
 function ler_linha(string $rotulo): string {
@@ -51,4 +53,3 @@ try {
 } catch (Throwable $e) {
     exit('Erro: ' . $e->getMessage() . "\n");
 }
-

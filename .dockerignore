@@ -6,3 +6,7 @@
 README.md
 Dockerfile
 .dockerignore
+
+backups/
+config/database.local.php
+node_modules/

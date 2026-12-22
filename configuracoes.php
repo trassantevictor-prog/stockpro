@@ -7,9 +7,9 @@ $msg = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check(); bloquear_escrita();
-    if (($_POST['acao'] ?? '') === 'perfil') {
-        $nome  = trim($_POST['nome'] ?? '');
-        $email = trim($_POST['email'] ?? '');
+    if (campo($_POST, 'acao') === 'perfil') {
+        $nome  = campo($_POST, 'nome');
+        $email = campo($_POST, 'email');
         if ($nome && strlen($nome) <= 120 && strlen($email) <= 160 && filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $s = $pdo->prepare('SELECT id FROM usuarios WHERE email=? AND id<>?');
             $s->execute([$email, $u['id']]);
@@ -29,16 +29,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $s = $pdo->prepare('SELECT senha FROM usuarios WHERE id=?');
         $s->execute([$u['id']]);
         $hash  = $s->fetchColumn();
-        $nova  = $_POST['nova'] ?? '';
-        if (!password_verify($_POST['atual'] ?? '', $hash))
+        $atual = is_string($_POST['atual'] ?? null) ? $_POST['atual'] : '';
+        $nova  = is_string($_POST['nova'] ?? null) ? $_POST['nova'] : '';
+        if (!password_verify($atual, $hash))
             $msg = 'Senha atual incorreta.';
-        elseif (strlen($nova) < 8)
-            $msg = 'A nova senha deve ter pelo menos 8 caracteres.';
+        elseif (strlen($nova) < 12)
+            $msg = 'A nova senha deve ter pelo menos 12 caracteres.';
         elseif ($nova !== ($_POST['confirmar'] ?? ''))
             $msg = 'As senhas não conferem.';
         else {
             $pdo->prepare('UPDATE usuarios SET senha=? WHERE id=?')
                 ->execute([password_hash($nova, PASSWORD_DEFAULT), $u['id']]);
+            session_regenerate_id(true);
             flash('sucesso', 'Senha atualizada.');
             redirect('configuracoes.php');
         }
@@ -81,9 +83,9 @@ render_header('Configurações', 'configuracoes', 'Perfil e segurança');
         <input id="atual" type="password" name="atual"
                placeholder="Senha atual"
                class="w-full p-3 pr-12 bg-indigo-50 rounded-lg">
-        <button type="button" onclick="toggleSenha('atual','icone_atual')"
+        <button type="button" data-senha="atual"
                 class="absolute inset-y-0 right-0 px-3 text-gray-500 hover:text-[#4F46E5]" aria-label="Mostrar senha">
-          <?=iconeOlho('icone_atual')?>
+          <?=iconeOlho()?>
         </button>
       </div>
     </label>
@@ -92,11 +94,11 @@ render_header('Configurações', 'configuracoes', 'Perfil e segurança');
     <label class="block text-sm">Nova senha
       <div class="relative mt-1">
         <input id="nova" type="password" name="nova"
-               placeholder="Nova senha (mín. 8 caracteres)"
+               placeholder="Nova senha (mín. 12 caracteres)"
                class="w-full p-3 pr-12 bg-indigo-50 rounded-lg">
-        <button type="button" onclick="toggleSenha('nova','icone_nova')"
+        <button type="button" data-senha="nova"
                 class="absolute inset-y-0 right-0 px-3 text-gray-500 hover:text-[#4F46E5]" aria-label="Mostrar senha">
-          <?=iconeOlho('icone_nova')?>
+          <?=iconeOlho()?>
         </button>
       </div>
     </label>
@@ -107,9 +109,9 @@ render_header('Configurações', 'configuracoes', 'Perfil e segurança');
         <input id="confirmar" type="password" name="confirmar"
                placeholder="Repita a nova senha"
                class="w-full p-3 pr-12 bg-indigo-50 rounded-lg">
-        <button type="button" onclick="toggleSenha('confirmar','icone_confirmar')"
+        <button type="button" data-senha="confirmar"
                 class="absolute inset-y-0 right-0 px-3 text-gray-500 hover:text-[#4F46E5]" aria-label="Mostrar senha">
-          <?=iconeOlho('icone_confirmar')?>
+          <?=iconeOlho()?>
         </button>
       </div>
     </label>
@@ -119,29 +121,12 @@ render_header('Configurações', 'configuracoes', 'Perfil e segurança');
 </div>
 
 <?php
-/* ── Helper: SVG olho aberto reutilizável ── */
-function iconeOlho(string $id): string {
-    return '<svg id="'.htmlspecialchars($id).'" xmlns="http://www.w3.org/2000/svg"
-              class="w-5 h-5 pointer-events-none" fill="none" viewBox="0 0 24 24"
-              stroke="currentColor" stroke-width="2">
-              <path stroke-linecap="round" stroke-linejoin="round"
-                d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/>
-              <circle cx="12" cy="12" r="3"/>
-            </svg>';
+/* ── Helper: ícones de mostrar/ocultar senha (a troca é feita em assets/app.js) ── */
+function iconeOlho(): string {
+    $svg = fn(string $classe, string $desenho): string => '<svg class="'.$classe.' w-5 h-5 pointer-events-none" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2" aria-hidden="true">'.$desenho.'</svg>';
+    return $svg('olho-aberto', '<path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>')
+         . $svg('olho-fechado hidden', '<path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 10.6a3 3 0 004.2 4.2M9.9 5.2A9.9 9.9 0 0112 5c6 0 9.5 7 9.5 7a16 16 0 01-3.2 4M6.3 6.3A16 16 0 002.5 12S6 19 12 19a9.7 9.7 0 004-.9"/>');
 }
 ?>
-
-<script>
-const OLHO_ABERTO  = '<path stroke-linecap="round" stroke-linejoin="round" d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7S2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>';
-const OLHO_RISCADO = '<path stroke-linecap="round" stroke-linejoin="round" d="M3 3l18 18M10.6 10.6a3 3 0 004.2 4.2M9.9 5.2A9.9 9.9 0 0112 5c6 0 9.5 7 9.5 7a16 16 0 01-3.2 4M6.3 6.3A16 16 0 002.5 12S6 19 12 19a9.7 9.7 0 004-.9"/>';
-
-function toggleSenha(campoId, iconeId) {
-    const campo  = document.getElementById(campoId);
-    const icone  = document.getElementById(iconeId);
-    const mostrando = campo.type === 'password';
-    campo.type   = mostrando ? 'text' : 'password';
-    icone.innerHTML = mostrando ? OLHO_RISCADO : OLHO_ABERTO;
-}
-</script>
 
 <?php render_footer(); ?>

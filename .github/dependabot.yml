@@ -1,0 +1,7 @@
+# O GitHub verifica toda semana se a imagem do PHP tem versão nova e abre um PR avisando.
+version: 2
+updates:
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly

@@ -1,4 +1,9 @@
-
-
 # Backups locais (SQL) - nunca enviar ao Git
 backups/
+
+# Senhas e chaves locais - nunca enviar ao Git
+config/database.local.php
+.env
+.env.*
+*.log
+node_modules/
