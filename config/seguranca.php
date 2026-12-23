@@ -61,6 +61,12 @@ function campo(array $origem, string $nome): string {
     return is_string($v) ? trim($v) : '';
 }
 
+// Corta o texto em até $max caracteres sem depender da extensão mbstring.
+// Texto com codificação inválida vira vazio.
+function limitar(string $texto, int $max): string {
+    return preg_match('/^.{0,' . $max . '}/us', $texto, $m) ? $m[0] : '';
+}
+
 // IP do visitante. No Render, o IP real chega pelo header da Cloudflare; sem ele, retorna vazio.
 function ip_cliente(): string {
     $ip = getenv('RENDER') ? ($_SERVER['HTTP_CF_CONNECTING_IP'] ?? '') : ($_SERVER['REMOTE_ADDR'] ?? '');

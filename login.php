@@ -3,7 +3,7 @@ require_once __DIR__.'/config/app.php';
 if(usuario()) redirect('index.php'); $erro=''; $email='';
 if($_SERVER['REQUEST_METHOD']==='POST'){
     csrf_check();
-    $email=mb_substr(campo($_POST,'email'),0,160); $senha=is_string($_POST['senha']??null)?$_POST['senha']:''; $ip=ip_cliente(); $pdo=db();
+    $email=limitar(campo($_POST,'email'),160); $senha=is_string($_POST['senha']??null)?$_POST['senha']:''; $ip=ip_cliente(); $pdo=db();
     // Limite de tentativas em 10 minutos: 5 por e-mail e 20 por IP
     $t=$pdo->prepare('SELECT COALESCE(SUM(email=?),0) por_email, COALESCE(SUM(ip=? AND ip<>\'\'),0) por_ip FROM login_tentativas WHERE criado_em>NOW() - INTERVAL 10 MINUTE');
     $t->execute([$email,$ip]); $n=$t->fetch();

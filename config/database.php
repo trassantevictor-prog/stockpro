@@ -33,8 +33,10 @@ function db(): PDO {
         ];
         if (!$local) {
             // Banco online: conexão criptografada e certificado do servidor conferido.
-            $options[PDO::MYSQL_ATTR_SSL_CA] = config_valor('DB_SSL_CA', '/etc/ssl/certs/ca-certificates.crt');
-            $options[PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
+            // PHP 8.4+ usa Pdo\Mysql::ATTR_*; versões antigas (XAMPP) usam PDO::MYSQL_ATTR_*.
+            $nova = class_exists('Pdo\\Mysql');
+            $options[$nova ? constant('Pdo\\Mysql::ATTR_SSL_CA') : PDO::MYSQL_ATTR_SSL_CA] = config_valor('DB_SSL_CA', '/etc/ssl/certs/ca-certificates.crt');
+            $options[$nova ? constant('Pdo\\Mysql::ATTR_SSL_VERIFY_SERVER_CERT') : PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
         }
         $pdo = new PDO($dsn, config_valor('DB_USER', 'root'), config_valor('DB_PASS'), $options);
     }
