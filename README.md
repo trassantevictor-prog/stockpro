@@ -4,13 +4,21 @@ Sistema demonstrativo de estoque e clientes em PHP 8+ e MySQL.
 
 ## Acesso de demonstração
 
-- Link: https://stockpro-q4gb.onrender.com/login.php
+- Link: https://stockpro-q4gb.onrender.com/login.php?origem=github
 - E-mail: `demo@exemplo.com`
 - Senha: `SENHA_DEMO`
 
 O primeiro acesso pode levar até 1 minuto: o servidor gratuito "dorme" quando fica parado.
 
 Sistema demonstrativo com dados fictícios. A conta de demonstração pode consultar produtos, clientes, movimentações e relatórios, mas não pode criar, editar nem excluir registros.
+
+## Visitas
+O admin vê em **Visitas** (menu lateral ou link em Relatórios) quantas pessoas abriram o sistema, de onde vieram, se usaram celular ou computador e quantas entraram na demo. Robôs ficam de fora, os acessos do admin não contam e nenhum IP é guardado.
+
+Para saber de onde vem cada visita, divulgue o link com `?origem=` no final:
+- LinkedIn: `https://stockpro-q4gb.onrender.com/login.php?origem=linkedin`
+- Currículo: `https://stockpro-q4gb.onrender.com/login.php?origem=curriculo`
+- GitHub (já usado acima): `?origem=github`
 
 ## Instalação local
 1. Instale XAMPP (Apache, PHP e MySQL).

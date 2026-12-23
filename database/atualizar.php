@@ -15,6 +15,9 @@ try {
     $pdo->exec('CREATE TABLE IF NOT EXISTS login_tentativas (email VARCHAR(160) NOT NULL, ip VARCHAR(45) NOT NULL, criado_em TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP, INDEX idx_lt_email(email,criado_em)) ENGINE=InnoDB');
     echo "Tabela login_tentativas: ok\n";
 
+    criar_tabela_visitas();
+    echo "Tabela visitas: ok\n";
+
     $pdo->exec('ALTER TABLE clientes MODIFY documento VARCHAR(255) NULL');
     echo "Coluna documento ampliada: ok\n";
 

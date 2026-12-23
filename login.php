@@ -20,6 +20,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
             $pdo->prepare('DELETE FROM login_tentativas WHERE email=? OR criado_em<NOW() - INTERVAL 1 DAY')->execute([$email]);
             session_regenerate_id(true); unset($_SESSION['csrf']);
             $_SESSION['usuario']=['id'=>(int)$x['id'],'nome'=>$x['nome'],'email'=>$x['email'],'perfil'=>$x['perfil']];
+            if($x['perfil']==='admin') marcar_dono(); elseif(!isset($_COOKIE['stockpro_dono'])) registrar_evento('login_demo');
             redirect('index.php');
         }
         $pdo->prepare('INSERT INTO login_tentativas(email,ip) VALUES(?,?)')->execute([$email,$ip]);

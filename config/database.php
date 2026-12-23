@@ -39,6 +39,8 @@ function db(): PDO {
             $options[$nova ? constant('Pdo\\Mysql::ATTR_SSL_VERIFY_SERVER_CERT') : PDO::MYSQL_ATTR_SSL_VERIFY_SERVER_CERT] = true;
         }
         $pdo = new PDO($dsn, config_valor('DB_USER', 'root'), config_valor('DB_PASS'), $options);
+        // Datas e horas no horário de Brasília
+        $pdo->exec("SET time_zone = '-03:00'");
     }
     return $pdo;
 }

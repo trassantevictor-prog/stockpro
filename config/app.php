@@ -1,6 +1,7 @@
 <?php
-declare(strict_types=1); require_once __DIR__.'/database.php'; require_once __DIR__.'/seguranca.php';
-if(PHP_SAPI!=='cli'&&session_status()===PHP_SESSION_NONE) iniciar_seguranca();
+declare(strict_types=1); require_once __DIR__.'/database.php'; require_once __DIR__.'/seguranca.php'; require_once __DIR__.'/visitas.php';
+date_default_timezone_set('America/Sao_Paulo');
+if(PHP_SAPI!=='cli'&&session_status()===PHP_SESSION_NONE){ iniciar_seguranca(); registrar_entrada(); }
 function e(?string $v): string { return htmlspecialchars((string)$v, ENT_QUOTES, 'UTF-8'); }
 function redirect(string $u): never { header('Location: '.$u); exit; }
 function flash(string $t,string $m): void { $_SESSION['flash'][]=['tipo'=>$t,'msg'=>$m]; }
